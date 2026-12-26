@@ -9,6 +9,9 @@ out/
 .classpath
 .project
 .settings/
+.eclipse/
+bin/
 
-# NeoForge生成物
+# Minecraft
 run/
+runs/
