@@ -112,7 +112,7 @@ public class ModNetwork {
         boolean ok = data.purchase(sp.getUUID(), sp.getName().getString(), payload.listingId());
         if (ok) {
             data.getListing(payload.listingId()).ifPresent(l ->
-                sp.getInventory().add(l.getItemStack()));
+                sp.getInventory().placeItemBackInInventory(l.getItemStack()));
             sp.sendSystemMessage(Component.literal(
                 "購入完了！ 残高: ¥" + String.format("%,d", data.getBalance(sp.getUUID()))));
             MobListingGenerator.replenishMarketIfNeeded(data);
@@ -171,7 +171,7 @@ public class ModNetwork {
         String itemName = listing.getItemStack().getHoverName().getString();
 
         data.removeListing(payload.listingId());
-        sp.getInventory().add(listing.getItemStack());
+        sp.getInventory().placeItemBackInInventory(listing.getItemStack());
 
         sp.sendSystemMessage(Component.literal(itemName + " の出品を取消しました"));
         syncListingsToPlayer(sp, data);

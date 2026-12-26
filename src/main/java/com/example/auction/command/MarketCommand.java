@@ -38,8 +38,9 @@ public class MarketCommand {
                 })
             )
 
-            // /market give <amount>  ← デバッグ用
+            // /market give <amount>  ← デバッグ用（OP専用）
             .then(Commands.literal("give")
+                .requires(source -> source.hasPermission(2))
                 .then(Commands.argument("amount", LongArgumentType.longArg(1))
                     .executes(ctx -> {
                         if (!(ctx.getSource().getEntity() instanceof ServerPlayer sp)) return 0;

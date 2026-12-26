@@ -54,7 +54,15 @@ public class AuctionTickHandler {
         return listing.sellerUUID.equals(MobConstants.mobUUID(listing.sellerName));
     }
 
-    private static UUID offlineId(String name) {
+    /** オフラインのプレイヤーの実際のUUIDを、サーバーのプロフィールキャッシュから引く */
+    private static UUID offlinePlayerId(ServerLevel level, String name) {
+        var cache = level.getServer().getProfileCache();
+        if (cache != null) {
+            var profile = cache.get(name);
+            if (profile.isPresent() && profile.get().getId() != null) {
+                return profile.get().getId();
+            }
+        }
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
     }
 
@@ -81,16 +89,14 @@ public class AuctionTickHandler {
 
                 if (winner != null) {
                     // オンライン → 直接付与
-                    if (!winner.getInventory().add(listing.stack.copy())) {
-                        winner.drop(listing.stack.copy(), false);
-                    }
+                    winner.getInventory().placeItemBackInInventory(listing.stack.copy());
                     marketData.addBalance(winner.getUUID(), -listing.currentBid);
                     winner.sendSystemMessage(Component.literal(
                         "[AuctionMod] 落札アイテムを受け取りました: " +
                         listing.stack.getHoverName().getString()));
                 } else {
                     // オフライン → キュー登録
-                    UUID id = offlineId(listing.topBidderName);
+                    UUID id = offlinePlayerId(level, listing.topBidderName);
                     marketData.addBalance(id, -listing.currentBid);
                     marketData.addPendingItem(id, listing.stack);
                     AuctionMod.LOGGER.info(
@@ -127,15 +133,13 @@ public class AuctionTickHandler {
 
                 if (seller != null) {
                     // オンライン → 直接返却
-                    if (!seller.getInventory().add(listing.stack.copy())) {
-                        seller.drop(listing.stack.copy(), false);
-                    }
+                    seller.getInventory().placeItemBackInInventory(listing.stack.copy());
                     seller.sendSystemMessage(Component.literal(
                         "[AuctionMod] 流札のため返却: " +
                         listing.stack.getHoverName().getString()));
                 } else {
                     // オフライン → キュー登録
-                    marketData.addPendingItem(offlineId(listing.sellerName), listing.stack);
+                    marketData.addPendingItem(listing.sellerUUID, listing.stack);
                     AuctionMod.LOGGER.info(
                         "[AuctionMod] 流札アイテムをキューに追加（返却）: {} → {}",
                         listing.stack.getHoverName().getString(),

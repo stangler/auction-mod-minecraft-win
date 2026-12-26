@@ -99,7 +99,7 @@ public class MarketPackets {
 
         // 出品削除してアイテム返却
         auctionData.removeListing(payload.listingId());
-        sp.getInventory().add(listing.stack.copy());
+        sp.getInventory().placeItemBackInInventory(listing.stack.copy());
 
         sp.sendSystemMessage(Component.literal(itemName + " のオークション出品を取消しました"));
 

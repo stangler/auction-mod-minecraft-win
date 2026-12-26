@@ -35,10 +35,8 @@ public class PlayerLoginHandler {
         if (!pending.isEmpty()) {
             int delivered = 0;
             for (ItemStack stack : pending) {
-                if (!sp.getInventory().add(stack.copy())) {
-                    // インベントリ満杯はドロップで対応
-                    sp.drop(stack.copy(), false);
-                }
+                // インベントリ満杯の分は足元にドロップ
+                sp.getInventory().placeItemBackInInventory(stack.copy());
                 delivered++;
             }
             data.clearPendingItems(sp.getUUID());
